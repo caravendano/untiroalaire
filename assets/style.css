@@ -77,7 +77,14 @@ a:focus-visible {
 .wrap {
   max-width: 40rem;
   margin: 0 auto;
-  padding: 3.25rem 1.35rem 4.5rem;
+  padding: 1.75rem 1.35rem 4.5rem;
+}
+
+.masthead {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 0 1.35rem;
 }
 
 header.site { margin-bottom: 2.25rem; }
@@ -251,7 +258,7 @@ footer {
 footer p { margin: 0; }
 
 @media (max-width: 640px) {
-  .wrap { padding: 1.7rem 1.05rem 3rem; }
+  .wrap { padding: 1.15rem 1.05rem 3rem; }
 
   h1 { font-size: 1.7rem; }
 

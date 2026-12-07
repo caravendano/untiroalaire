@@ -247,6 +247,7 @@ function pageShell({ title, description, canonical, heading, body, origin }) {
 <body>
   <a class="skip" href="#content">Skip to content</a>
   <div class="wrap">
+    <img class="masthead" src="/images/header/peter-beard.jpg" alt="Peter Beard photograph of a man writing beside a crocodile" width="1640" height="345" fetchpriority="high" decoding="async">
     ${heading}
     <main id="content">
 ${body}
