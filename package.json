@@ -1,0 +1,15 @@
+{
+  "name": "untiroalaire",
+  "private": true,
+  "description": "Un tiro al aire… — a plain static blog",
+  "scripts": {
+    "build": "node build.mjs",
+    "preview": "node preview.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "marked": "^15.0.12"
+  }
+}
