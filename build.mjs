@@ -389,6 +389,13 @@ function main() {
   fs.rmSync(DIST, { recursive: true, force: true });
   fs.mkdirSync(DIST, { recursive: true });
   fs.copyFileSync(path.join(ROOT, "assets", "style.css"), path.join(DIST, "style.css"));
+  const fontsDir = path.join(ROOT, "assets", "fonts");
+  for (const name of fs.readdirSync(fontsDir)) {
+    if (!name.endsWith(".woff2")) continue;
+    const dest = path.join(DIST, "fonts", name);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.copyFileSync(path.join(fontsDir, name), dest);
+  }
   fs.copyFileSync(path.join(ROOT, "assets", "favicon.svg"), path.join(DIST, "favicon.svg"));
   copyImages();
 

@@ -16,6 +16,7 @@ const types = {
   ".png": "image/png",
   ".gif": "image/gif",
   ".webp": "image/webp",
+  ".woff2": "font/woff2",
 };
 
 function resolveFile(urlPath) {
