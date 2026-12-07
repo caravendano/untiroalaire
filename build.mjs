@@ -15,6 +15,8 @@ const MONTHS = [
 ];
 
 const site = JSON.parse(fs.readFileSync(path.join(ROOT, "site.json"), "utf8"));
+const HEADER_SRC = "/images/header/peter-beard.jpg";
+const HEADER_ALT = "Peter Beard photograph of a man writing beside a crocodile";
 
 function esc(value) {
   return String(value)
@@ -211,19 +213,108 @@ function plainText(html) {
     .trim();
 }
 
+function unescapeAttr(value) {
+  return String(value)
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+}
+
+function imageSize(filePath) {
+  const buf = fs.readFileSync(filePath);
+  if (buf.length >= 24 && buf[0] === 0x89 && buf.toString("ascii", 1, 4) === "PNG") {
+    return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+  }
+  if (buf.length >= 10 && buf.toString("ascii", 0, 3) === "GIF") {
+    return { width: buf.readUInt16LE(6), height: buf.readUInt16LE(8) };
+  }
+  if (buf.length >= 4 && buf[0] === 0xff && buf[1] === 0xd8) {
+    let i = 2;
+    while (i + 9 < buf.length) {
+      if (buf[i] !== 0xff) break;
+      const marker = buf[i + 1];
+      if (marker === 0xd8 || marker === 0xd9 || (marker >= 0xd0 && marker <= 0xd7) || marker === 0x01) {
+        i += 2;
+        continue;
+      }
+      const len = buf.readUInt16BE(i + 2);
+      if (marker === 0xc0 || marker === 0xc1 || marker === 0xc2) {
+        return { height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) };
+      }
+      i += 2 + len;
+    }
+  }
+  return null;
+}
+
+function pictureFromSrc(src, alt) {
+  const local = src.startsWith("/images/")
+    ? path.join(ROOT, decodeURIComponent(src.slice(1)))
+    : "";
+  const size = local && fs.existsSync(local) ? imageSize(local) : null;
+  return {
+    src,
+    alt: alt || "",
+    width: size ? size.width : 0,
+    height: size ? size.height : 0,
+  };
+}
+
+function headerPicture() {
+  return pictureFromSrc(HEADER_SRC, HEADER_ALT);
+}
+
+function contentImage(html) {
+  const match = String(html).match(/<img src="([^"]*)" alt="([^"]*)"/);
+  if (!match) return null;
+  const src = unescapeAttr(match[1]);
+  if (!src) return null;
+  return pictureFromSrc(src, unescapeAttr(match[2]));
+}
+
+function absoluteUrl(origin, src) {
+  if (/^https?:\/\//i.test(src)) return src;
+  return String(origin).replace(/\/$/, "") + (src.startsWith("/") ? src : `/${src}`);
+}
+
+function socialTags({ title, description, image, origin }) {
+  const url = absoluteUrl(origin, image.src);
+  const lines = [
+    `<meta property="og:site_name" content="${esc(site.title)}">`,
+    `<meta property="og:image" content="${esc(url)}">`,
+  ];
+  if (image.width && image.height) {
+    lines.push(`<meta property="og:image:width" content="${image.width}">`);
+    lines.push(`<meta property="og:image:height" content="${image.height}">`);
+  }
+  if (image.alt) lines.push(`<meta property="og:image:alt" content="${esc(image.alt)}">`);
+  lines.push(
+    `<meta name="twitter:card" content="summary_large_image">`,
+    `<meta name="twitter:title" content="${esc(title)}">`,
+    `<meta name="twitter:description" content="${esc(description)}">`,
+    `<meta name="twitter:image" content="${esc(url)}">`,
+  );
+  if (image.alt) lines.push(`<meta name="twitter:image:alt" content="${esc(image.alt)}">`);
+  return `\n  ${lines.join("\n  ")}`;
+}
+
 function excerpt(html) {
   const text = plainText(html);
   if (text.length <= 180) return text;
   return text.slice(0, 179).replace(/\s+\S*$/, "") + "…";
 }
 
-function pageShell({ title, description, canonical, heading, body, origin }) {
+function pageShell({ title, description, canonical, heading, body, origin, image }) {
+  const picture = image && image.src ? image : headerPicture();
   const canonicalTag = canonical
     ? `\n  <link rel="canonical" href="${esc(canonical)}">`
     : "";
   const ogUrl = canonical
     ? `\n  <meta property="og:url" content="${esc(canonical)}">`
     : "";
+  const preview = socialTags({ title, description, image: picture, origin });
   const feedHref = origin && !String(origin).startsWith("http://localhost")
     ? `${origin}/feed.xml`
     : "/feed.xml";
@@ -237,7 +328,7 @@ function pageShell({ title, description, canonical, heading, body, origin }) {
   <meta name="author" content="${esc(site.author)}">
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
-  <meta property="og:type" content="article">${ogUrl}
+  <meta property="og:type" content="article">${ogUrl}${preview}
   <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#171614" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -442,6 +533,7 @@ ${post.html}
       heading: innerHeading(),
       body,
       origin,
+      image: contentImage(post.html) || headerPicture(),
     }));
   }
 
@@ -485,6 +577,14 @@ ${page.html}
     const html = fs.readFileSync(path.join(DIST, post.slug, "index.html"), "utf8");
     if (!html.includes(esc(post.title))) problems.push(`${post.file}: title missing from the page`);
     if (!html.includes(`datetime="${post.iso}"`)) problems.push(`${post.file}: date ${post.iso} missing from the page`);
+    const expected = contentImage(post.html) || headerPicture();
+    const ogImage = (html.match(/property="og:image" content="([^"]*)"/) || [])[1];
+    const wanted = absoluteUrl(origin, expected.src);
+    if (ogImage !== wanted) problems.push(`${post.file}: og:image is ${ogImage || "missing"}, expected ${wanted}`);
+    if (!html.includes('name="twitter:card" content="summary_large_image"')) {
+      problems.push(`${post.file}: missing twitter:card`);
+    }
+    if (!html.includes('property="og:site_name"')) problems.push(`${post.file}: missing og:site_name`);
     if (html.includes("untiroalaire.files.wordpress.com") || html.includes("wp-content/uploads")) {
       problems.push(`${post.file}: still links to a WordPress image`);
     }
@@ -495,6 +595,12 @@ ${page.html}
     }
   }
   const home = fs.readFileSync(path.join(DIST, "index.html"), "utf8");
+  const headerUrl = absoluteUrl(origin, HEADER_SRC);
+  for (const [label, file] of [["home", "index.html"], ["about", path.join("about", "index.html")]]) {
+    const html = fs.readFileSync(path.join(DIST, file), "utf8");
+    const ogImage = (html.match(/property="og:image" content="([^"]*)"/) || [])[1];
+    if (ogImage !== headerUrl) problems.push(`${label}: og:image is ${ogImage || "missing"}, expected ${headerUrl}`);
+  }
   for (const post of posts) {
     if (!home.includes(`href="/${post.slug}"`)) problems.push(`home page is missing /${post.slug}`);
   }
