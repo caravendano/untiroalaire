@@ -42,7 +42,7 @@ The description is for people who cannot see the picture. Commit the image and t
 
 Open the file in `posts`, click the pencil, change the text, and commit. The date at the top is the date shown on the site. Write it as `2026-12-07`.
 
-The **About** page is `pages/about.md`. Its text is also the short line under the title on the home page.
+The **About** page is `pages/2012-04-12-about.md`. Its text is also the short line under the title on the home page. Leave the line of three dashes (`---`) just above that text. If that line is shortened, the site will not publish.
 
 ## Publish on Vercel (free Hobby plan)
 
