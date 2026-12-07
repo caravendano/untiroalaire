@@ -1,5 +1,5 @@
 ---
-title: "ARCHIPIÉLAGO IDENTIDAD"
+title: "Archipiélago Identidad"
 date: "2012-05-24T21:02:32+00:00"
 modified: "2012-11-07T15:40:05+00:00"
 original_url: "https://untiroalaire.wordpress.com/2012/05/24/archipielago-identidad/"
