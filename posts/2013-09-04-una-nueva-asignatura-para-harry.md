@@ -1,5 +1,5 @@
 ---
-title: "UNA NUEVA ASIGNATURA PARA HARRY"
+title: "Una Nueva Asignatura para Harry"
 date: "2013-09-04T17:30:15+00:00"
 modified: "2013-09-04T17:30:15+00:00"
 original_url: "https://untiroalaire.wordpress.com/2013/09/04/una-nueva-asignatura-para-harry/"
