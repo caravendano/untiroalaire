@@ -1,5 +1,5 @@
 ---
-title: "LA INSOPORTABLE LEVEDAD DE SER ESPAÑOL"
+title: "La Insoportable Levedad de Ser Español"
 date: "2012-11-01T03:09:50+00:00"
 modified: "2014-07-25T16:58:06+00:00"
 original_url: "https://untiroalaire.wordpress.com/2012/11/01/la-insoportable-levedad-de-ser-espanol/"
