@@ -1,5 +1,5 @@
 ---
-title: "“B” DE BASBOUSA: Un elogio a Mohamed Bouazizi"
+title: "“B” de Basbousa: un Elogio a Mohamed Bouazizi"
 date: "2012-06-20T20:25:16+00:00"
 modified: "2012-06-20T20:25:17+00:00"
 original_url: "https://untiroalaire.wordpress.com/2012/06/20/b-de-basbousa-un-elogio-a-mohamed-bouazizi/"
