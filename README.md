@@ -21,7 +21,7 @@ The first paragraph of the post.
 
 5. Click **Commit changes**.
 
-A minute later the post is on the home page, newest first. The address is your site plus the slug, for example `https://your-site.vercel.app/mi-nota`.
+A minute later the post is on the home page, newest first. The address is the site plus the slug, for example `https://untiroalaire.vercel.app/mi-nota`.
 
 Use lowercase letters, numbers, and hyphens in the slug. If you leave `slug` out, the site uses the words after the date in the filename.
 
@@ -52,15 +52,9 @@ The **About** page is `pages/about.md`. Its text is also the short line under th
 4. Leave the settings as they are. This repo already says how to build the site.
 5. Click **Deploy**.
 
-Vercel gives you an address ending in `.vercel.app`. Every later commit on `main` updates the live site.
+The site is at [untiroalaire.vercel.app](https://untiroalaire.vercel.app). Every later commit on `main` updates it.
 
-The RSS feed is `/feed.xml`. After the first deploy, open `site.json` and set `url` to your real address, with no slash at the end:
-
-```json
-"url": "https://untiroalaire.vercel.app"
-```
-
-Commit that change. The feed then uses your address. If you add your own domain later (**Settings → Domains** in the Vercel project), put that address in `site.json` instead.
+The RSS feed is [untiroalaire.vercel.app/feed.xml](https://untiroalaire.vercel.app/feed.xml). That address is `url` in `site.json`. If you add your own domain later (**Settings → Domains** in the Vercel project), change `url` to the new address, with no slash at the end, and commit.
 
 You do not need to install anything to write. Vercel builds the pages for you.
 

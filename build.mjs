@@ -224,6 +224,9 @@ function pageShell({ title, description, canonical, heading, body, origin }) {
   const ogUrl = canonical
     ? `\n  <meta property="og:url" content="${esc(canonical)}">`
     : "";
+  const feedHref = origin && !String(origin).startsWith("http://localhost")
+    ? `${origin}/feed.xml`
+    : "/feed.xml";
   return `<!DOCTYPE html>
 <html lang="und">
 <head>
@@ -238,7 +241,7 @@ function pageShell({ title, description, canonical, heading, body, origin }) {
   <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#171614" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="alternate" type="application/rss+xml" title="${esc(site.title)}" href="/feed.xml">
+  <link rel="alternate" type="application/rss+xml" title="${esc(site.title)}" href="${esc(feedHref)}">
   <link rel="stylesheet" href="/style.css">${canonicalTag}
 </head>
 <body>
