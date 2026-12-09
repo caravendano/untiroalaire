@@ -83,4 +83,4 @@ No single dimension is decisive. The combination shows whether the decision rein
 
 **Market.** How strongly do public-market pressures push management toward short-horizon ensemble optimization? Do current valuation and liquidity conditions give the company cheap, flexible capital for path-reinforcing bets, or force defensive posture? How much of the current price already embeds optimistic ensemble outcomes versus a more path-aware geometric base case?
 
-*written with Grok’s assistance. Aknowledgements to Ole Peters, the ergodicity Jedi*
+*Aknowledgements to Ole Peters, the ergodicity Jedi
